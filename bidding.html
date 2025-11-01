@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bidding App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .bid-list { margin-top: 20px; }
+        .bid-item { padding: 8px; border-bottom: 1px solid #ddd; }
+        .highest { color: green; font-weight: bold; }
+        form { margin-top: 20px; }
+        label { margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Bidding App</h1>
+    <div>
+        <!--base of the app before its changed by the js-->
+        <strong>Current Highest Bid:</strong>
+        
+        <span id="highestBid" class="highest">$0</span>
+    </div>
+    <form id="bidForm">
+        <label for="bidder">Name:</label>
+        <input type="text" id="bidder" name="bidder" required>
+        <label for="amount">Bid Amount:</label>
+        <input type="number" id="amount" name="amount" min="1" required>
+        <button type="submit">Place Bid</button>
+    </form>
+    <div class="bid-list" id="bidList">
+        <h2>Bids</h2>
+        <!-- Bids will appear here -->
+    </div>
+    <script>
+        const bidForm = document.getElementById('bidForm');
+        const bidList = document.getElementById('bidList');
+        const highestBid = document.getElementById('highestBid');
+        let bids = [];
+
+        bidForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const bidder = document.getElementById('bidder').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            if (!bidder || isNaN(amount) || amount <= 0) return;
+
+            bids.push({ bidder, amount });
+            bids.sort((a, b) => b.amount - a.amount);
+            updateBids();
+            bidForm.reset();
+        });
+// this updates the html that was mentioned earlier as the base html
+        function updateBids() {
+            highestBid.textContent = '$' + (bids[0] ? bids[0].amount : 0);
+            let html = '<h2>Bids</h2>';
+            bids.forEach((bid, idx) => {
+                html += `<div class="bid-item${idx === 0 ? ' highest' : ''}">
+                    ${bid.bidder}: $${bid.amount}
+                </div>`;
+            });
+            bidList.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
